@@ -1,0 +1,75 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Gmail to Thunderbird</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <div class="title">Gmail <span class="arrow">→</span> Thunderbird</div>
+    <div id="account" class="muted"></div>
+  </header>
+
+  <section id="selection">
+    <div id="sel-main" class="sel-main">Checking Gmail…</div>
+    <div id="sel-sub" class="muted"></div>
+  </section>
+
+  <div id="actions">
+    <div id="run-options" class="options">
+      <label><input type="checkbox" id="opt-verify"> Double-check in Thunderbird after import</label>
+      <label><input type="checkbox" id="opt-trash"> Move to Gmail Trash once safely imported</label>
+    </div>
+    <button id="transfer" class="primary" disabled>Transfer to Thunderbird</button>
+    <button id="check" class="secondary" disabled>Check what's already in Thunderbird</button>
+  </div>
+  <button id="open-gmail" class="secondary" hidden>Open Gmail</button>
+  <button id="reload-gmail" class="secondary" hidden>Reload this Gmail tab</button>
+
+  <section id="progress" hidden>
+    <ol class="steps">
+      <li data-step="collect">Read</li>
+      <li data-step="fetch">Fetch</li>
+      <li data-step="import" id="step-3">Import</li>
+    </ol>
+    <div class="bar"><div id="bar-fill"></div></div>
+    <div id="counts" class="counts"></div>
+    <div id="status-text" class="status-text"></div>
+  </section>
+
+  <section id="missing" class="listbox" hidden>
+    <div class="list-head">
+      <span id="missing-title"></span>
+      <button id="import-missing" class="small-btn">Import missing</button>
+    </div>
+    <ul id="missing-list"></ul>
+  </section>
+
+  <section id="failures" class="listbox" hidden>
+    <div class="list-head">
+      <span id="fail-title" class="bad"></span>
+      <button id="retry" class="small-btn">Retry failed</button>
+    </div>
+    <ul id="fail-list"></ul>
+  </section>
+  <div id="note" class="muted small" hidden></div>
+
+  <details id="settings">
+    <summary>Settings</summary>
+    <fieldset>
+      <legend>When I click Transfer</legend>
+      <label><input type="radio" name="mode" value="transfer"> Import straight into Thunderbird</label>
+      <label><input type="radio" name="mode" value="download"> Only save .eml files to Downloads</label>
+    </fieldset>
+    <label class="field">Downloads sub-folder (for saved .eml files)
+      <input id="folder" type="text" placeholder="Gmail to Thunderbird">
+    </label>
+    <div id="helper" class="muted small"></div>
+    <div class="muted small">Shortcut: Alt+Shift+S transfers without opening this window.
+      Which Thunderbird folder each Gmail account goes to is set in the Thunderbird add-on's Options.</div>
+  </details>
+
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    body { font: 14px/1.5 system-ui, sans-serif; padding: 12px; min-width: 460px; }
+    h3 { margin: 0 0 4px; font-size: 15px; }
+    p { margin: 0 0 12px; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+    td { padding: 6px 0; vertical-align: middle; }
+    td:first-child { padding-right: 12px; white-space: nowrap; font-weight: 600; }
+    select { width: 100%; padding: 4px; font: inherit; }
+    small { color: #666; }
+    #status { margin-left: 8px; color: #137333; }
+  </style>
+</head>
+<body>
+  <h3>Where each Gmail account's emails go</h3>
+  <p><small>"Automatic" uses the Thunderbird account with the same name as the Gmail address
+    (its "All" folder). Pick a folder to override it.</small></p>
+  <table id="routes"></table>
+
+  <h3>Any other Gmail account</h3>
+  <select id="fallback"></select>
+  <p><small>Used when no account above matches. "Create a new archive account" makes a local
+    account (stored only on this PC, never synced) named after the Gmail address, with an "All"
+    folder. It's saved next to your other archive accounts named after Gmail addresses if you
+    have any, otherwise in Thunderbird's profile folder.</small></p>
+
+  <button id="save">Save</button><span id="status"></span>
+  <script src="routing.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

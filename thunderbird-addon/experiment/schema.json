@@ -1,0 +1,107 @@
+[
+  {
+    "namespace": "g2t",
+    "functions": [
+      {
+        "name": "importEmlFile",
+        "type": "function",
+        "async": true,
+        "description": "Copies an .eml file from disk into a folder, the same way dropping the file on the folder does. Skips it if the folder already has its Message-ID.",
+        "parameters": [
+          {
+            "name": "filePath",
+            "type": "string",
+            "description": "Absolute path of the .eml file."
+          },
+          {
+            "name": "accountId",
+            "type": "string"
+          },
+          {
+            "name": "folderPath",
+            "type": "string",
+            "description": "Folder path as given by the folders API, e.g. /All"
+          }
+        ]
+      },
+      {
+        "name": "findMessageIds",
+        "type": "function",
+        "async": true,
+        "description": "Returns the subset of the given Message-IDs that the folder contains.",
+        "parameters": [
+          {
+            "name": "accountId",
+            "type": "string"
+          },
+          {
+            "name": "folderPath",
+            "type": "string"
+          },
+          {
+            "name": "messageIds",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      {
+        "name": "createArchiveAccount",
+        "type": "function",
+        "async": true,
+        "description": "Creates a local Feeds-type account named after the Gmail address (next to the other archives), with an All folder.",
+        "parameters": [
+          {
+            "name": "email",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "verifyMessages",
+        "type": "function",
+        "async": true,
+        "description": "Checks that each message is in the folder and, optionally, complete.",
+        "parameters": [
+          {
+            "name": "accountId",
+            "type": "string"
+          },
+          {
+            "name": "folderPath",
+            "type": "string"
+          },
+          {
+            "name": "items",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "messageId": {
+                  "type": "string"
+                },
+                "size": {
+                  "type": "integer",
+                  "optional": true
+                },
+                "checkSize": {
+                  "type": "boolean",
+                  "optional": true
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "ping",
+        "type": "function",
+        "async": true,
+        "description": "Health check.",
+        "parameters": []
+      }
+    ]
+  }
+]
