@@ -35,12 +35,12 @@ Nothing is sent anywhere except between your browser, a small helper program on 
 
 - **Windows 10 or 11.** The helper and installer are Windows-only for now.
 - **Thunderbird 128 or newer.** The classic installer and the Microsoft Store version both work.
-- **Chrome or Edge.** Firefox works too: see [Firefox](#firefox).
+- **Chrome or Edge.** Firefox, Zen and other Firefox-based browsers work too: see [Firefox](#firefox-zen-and-other-firefox-based-browsers).
 - **Node.js.** The installer offers to install it for you.
 
 ## Install
 
-1. Download this repository: **Code → Download ZIP**, then unzip it somewhere permanent, for example `Documents\gmail-to-thunderbird`. The helper runs from this folder, so don't delete it afterwards.
+1. Download the **Source code (zip)** of the [latest release](https://github.com/TringyTrongy/gmail-to-thunderbird-archiver/releases/latest) (or **Code → Download ZIP**), then unzip it somewhere permanent, for example `Documents\gmail-to-thunderbird`. The helper runs from this folder, so don't delete it afterwards.
 2. Double-click **`Install.cmd`**. It:
    - installs Node.js if it's missing (after asking you),
    - registers the helper for Chrome, Edge, Firefox and Thunderbird (for your Windows user only, no admin needed),
@@ -58,14 +58,13 @@ Nothing is sent anywhere except between your browser, a small helper program on 
 
 To update later: replace the files, run `Install.cmd` again, reinstall the `.xpi` in Thunderbird, reload the extension, and **restart the browser and Thunderbird**, so neither keeps running an old copy.
 
-### Firefox
+### Firefox, Zen and other Firefox-based browsers
 
-The Firefox build is `dist\gmail-to-thunderbird-firefox.xpi`, with an unpacked copy in `dist\firefox\`.
+1. Download **`gmail-to-thunderbird-firefox-signed-3.2.0.xpi`** from the [latest release](https://github.com/TringyTrongy/gmail-to-thunderbird-archiver/releases/latest). It's signed by Mozilla, so regular Firefox installs it permanently.
+2. Open **Add-ons** (Ctrl+Shift+A), click the gear icon, choose **Install Add-on From File…**, and pick the downloaded file.
+3. In **Add-ons → Gmail to Thunderbird → Permissions**, make sure access to `mail.google.com` is allowed.
 
-- **Try it:** open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on…**, and pick `dist\firefox\manifest.json`. Firefox removes temporary add-ons when it restarts.
-- **Keep it:** regular Firefox only installs signed add-ons. Sign your copy for free as an *unlisted* add-on on [addons.mozilla.org](https://addons.mozilla.org/developers/), then install the signed `.xpi`. Firefox Developer Edition and Nightly can install it unsigned instead, after you set `xpinstall.signatures.required` to `false` in `about:config`.
-- **Zen and other Firefox-based browsers** work the same way. They read the same helper registration, so `Install.cmd` covers them. Zen, like Developer Edition, accepts unsigned add-ons once `xpinstall.signatures.required` is `false`. Then install `dist\gmail-to-thunderbird-firefox.xpi` permanently through **Add-ons → gear icon → Install Add-on From File…**.
-- In **Add-ons → Gmail to Thunderbird → Permissions**, make sure access to `mail.google.com` is allowed.
+`Install.cmd` already registered the helper for Firefox-based browsers (Firefox 140 or newer). If you change the code, the build in `dist\` is unsigned: load `dist\firefox\manifest.json` from `about:debugging#/runtime/this-firefox` to try it, or sign your own copy as an *unlisted* add-on on [addons.mozilla.org](https://addons.mozilla.org/developers/).
 
 ## Using it
 
