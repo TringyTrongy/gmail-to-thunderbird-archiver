@@ -4,6 +4,14 @@ Keep Gmail empty and your Google storage free without losing the emails that mat
 
 **Typical use:** export everything once with [Google Takeout](https://takeout.google.com) into Thunderbird, clear out Gmail, then use this for the occasional email worth keeping.
 
+<table>
+  <tr>
+    <td align="center"><img src="docs/images/popup-selected.png" width="260" alt="Popup with 3 conversations selected"><br><sub>Pick emails in Gmail</sub></td>
+    <td align="center"><img src="docs/images/popup-done.png" width="260" alt="Popup after a transfer: imported, double-checked, moved to Trash"><br><sub>Imported, double-checked, trashed</sub></td>
+    <td align="center"><img src="docs/images/popup-check.png" width="260" alt="Popup listing emails not yet in Thunderbird"><br><sub>Find what's not archived yet</sub></td>
+  </tr>
+</table>
+
 ## Features
 
 - Exact originals from Gmail's "Show original", including whole conversations.
@@ -41,6 +49,8 @@ Tick emails (or open a conversation), click the extension icon, and click **Tran
 3. otherwise the fallback: a folder, a new archive account, or "don't import".
 
 Server accounts (IMAP, Exchange) are never picked automatically.
+
+<img src="docs/images/addon-options.png" width="560" alt="Thunderbird add-on options: where each Gmail account's emails go">
 
 ## Troubleshooting
 
