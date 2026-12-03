@@ -601,8 +601,9 @@
         : ` Double-check: all ${summary.verify.checked} confirmed in Thunderbird.`;
     }
     if (trashed) {
+      const why = Object.entries(trashed.reasons || {}).map(([r, n]) => `${n}: ${r}`).join("; ");
       text += ` Moved ${plural(trashed.done, "conversation")} to Gmail Trash` +
-        (trashed.kept ? ` (kept ${trashed.kept} with failures).` : ".");
+        (trashed.kept ? `, kept ${trashed.kept} in Gmail (${why}).` : ".");
     }
     report({
       state: failures.length ? "error" : "done", phase: "done",
@@ -664,14 +665,21 @@
     let done = 0;
     let kept = 0;
     let i = 0;
+    const reasons = {}; // why conversations were kept -> how many
+    const keep = (why) => {
+      kept++;
+      reasons[why] = (reasons[why] || 0) + 1;
+    };
     const eligible = [...threads.values()].some((list) => list.every((it) => okIds.has(it.id)));
     // Only touch the user's ticks if something can actually be trashed.
-    if (!eligible) return { done: 0, kept: threads.size };
-    if (!(await clearSelection())) return { done: 0, kept: threads.size };
+    if (!eligible) return { done: 0, kept: threads.size, reasons: { "not all confirmed": threads.size } };
+    if (!(await clearSelection())) {
+      return { done: 0, kept: threads.size, reasons: { "couldn't untick the selected rows": threads.size } };
+    }
     const home = location.hash;
     for (const [hex, list] of threads) {
       if (!list.every((it) => okIds.has(it.id))) {
-        kept++;
+        keep("not all confirmed");
         continue;
       }
       report({ text: `Moving to Gmail Trash… ${++i}` });
@@ -682,11 +690,12 @@
         location.hash = home;
         await waitFor(() => !openMessageEls().length, 4000);
       }
-      if (await trashThread(hex, okIds, expected)) done++;
-      else kept++;
+      const why = await trashThread(hex, okIds, expected);
+      if (!why) done++;
+      else keep(why);
     }
     if (location.hash !== home) location.hash = home;
-    return { done, kept };
+    return { done, kept, reasons };
   }
 
   // Opens the conversation, expands it and checks that EVERY message in it is
@@ -698,12 +707,10 @@
     if (!isOpen()) {
       const row = await waitFor(() => [...document.querySelectorAll("tr.zA")].find((tr) =>
         visible(tr) && tr.querySelector(`[data-legacy-thread-id="${hex}"]`)), 3000);
-      if (!row) return false;
+      if (!row) return "conversation not found in the list";
       const target = row.querySelector("td.xY.a4W, td.a4W") || row;
-      for (const t of ["mousedown", "mouseup", "click"]) {
-        target.dispatchEvent(new MouseEvent(t, { bubbles: true, view: window }));
-      }
-      if (!(await waitFor(isOpen, 6000))) return false;
+      clickLikeUser(target);
+      if (!(await waitFor(isOpen, 6000))) return "conversation didn't open";
     }
     // The newest message is always shown expanded, so a reply that arrived
     // meanwhile has an id here that isn't confirmed, and the thread is kept.
@@ -713,17 +720,36 @@
     // can't be seen, so they can't be confirmed.
     const stillCollapsed = [...document.querySelectorAll("button[aria-label], [role=button][aria-label]")]
       .some((b) => visible(b) && /expand all/i.test(b.getAttribute("aria-label")));
-    const safe = ids.length > 0 && ids.length >= expected && ids.every((id) => okIds.has(id)) &&
-      !selectedRows().length && !stillCollapsed;
-    const btn = safe && (await waitFor(deleteButton, 3000));
-    if (!btn) {
+    let why = "";
+    if (!ids.length) why = "couldn't read the conversation's messages";
+    else if (stillCollapsed || ids.length < expected) why = "some messages stayed collapsed";
+    else if (!ids.every((id) => okIds.has(id))) why = "it has messages that weren't transferred";
+    else if (selectedRows().length) why = "other rows were still ticked";
+    const btn = !why && (await waitFor(deleteButton, 3000));
+    if (!why && !btn) why = "Gmail's Delete button wasn't found";
+    if (why) {
       location.hash = back;
       await waitFor(() => !isOpen(), 4000);
-      return false;
+      return why;
     }
-    for (const t of ["mousedown", "mouseup", "click"]) btn.dispatchEvent(new MouseEvent(t, { bubbles: true }));
+    clickLikeUser(btn, false);
     // Gmail returns to the list once the conversation is trashed.
-    return !!(await waitFor(() => !isOpen(), 6000));
+    return (await waitFor(() => !isOpen(), 6000)) ? "" : "Gmail didn't delete it";
+  }
+
+  // mousedown/mouseup/click as Gmail expects. Passing `view` makes Gmail's row
+  // handlers happy in Chrome; if a browser refuses it (wrapped window objects
+  // in Firefox-based browsers), send the events without it.
+  function clickLikeUser(el, withView = true) {
+    for (const t of ["mousedown", "mouseup", "click"]) {
+      let ev;
+      try {
+        ev = new MouseEvent(t, withView ? { bubbles: true, cancelable: true, view: window } : { bubbles: true, cancelable: true });
+      } catch {
+        ev = new MouseEvent(t, { bubbles: true, cancelable: true });
+      }
+      el.dispatchEvent(ev);
+    }
   }
 
   // ---------- "what's already in Thunderbird?" ----------

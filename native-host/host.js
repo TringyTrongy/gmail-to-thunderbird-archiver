@@ -194,6 +194,25 @@ const commands = {
     if (!exe) throw new Error("Thunderbird not found");
     // Not running: start it minimised. "start" goes through the Windows
     // shell, which knows how to open Store app aliases.
+    const cmdLine = `cmd.exe /d /c start "" /min "${exe}"`;
+    // Firefox-based browsers (Firefox, Zen...) run this helper inside a
+    // Windows job that closes every process it started when the helper
+    // exits, so Thunderbird would be killed right after starting. There, ask
+    // Windows (WMI) to start it: such a process is not part of the job.
+    // Chrome passes its "chrome-extension://..." origin as an argument.
+    const fromChrome = process.argv.some((a) => a.startsWith("chrome-extension://"));
+    if (!fromChrome) {
+      try {
+        const ps = `$r = Invoke-CimMethod -ClassName Win32_Process -MethodName Create ` +
+          `-Arguments @{ CommandLine = '${cmdLine.replace(/'/g, "''")}' }; exit $r.ReturnValue`;
+        execFileSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", ps], {
+          windowsHide: true, stdio: "ignore", timeout: 20_000,
+        });
+        return { exe, via: "wmi" };
+      } catch {
+        // fall through to the direct start
+      }
+    }
     spawn("cmd.exe", ["/d", "/c", "start", '""', "/min", `"${exe}"`], {
       detached: true,
       stdio: "ignore",

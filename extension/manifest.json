@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Gmail to Thunderbird",
-  "version": "3.2.0",
+  "version": "3.2.1",
   "description": "Tick emails in Gmail, click the toolbar icon, and transfer them into Thunderbird automatically.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA9jDIG+zoLBhgqhhyYXLzo9OetRY5ssNLTxMMsk3Rzi2EYI4hvTUZv+A1+hEN5VGbm8ndOi0OlXwdKBdsnYGHX8AfQN10/BWbub+RcluX8xx4VJQgCaqM4RiEYGLVI0x4hjd5Zg4HmcUBFpmI0wq0kX6sc/aJviHXodovYqxFlMuuw2/8yHMGSV2BLC3CRphMbO06QhCibvBXMp8tbyN+RxSmNs2NcBUu3/Ke1u/s6N1M1KClYDuhj6by18+dJhXLKEU0M9h6xB1IAoSjgNNr2jdLoGFByydtr/sL+ynn4oi3yzvBexVOj+9Kk9rzRPBngyf230HU7dWR35qdMeeR8QIDAQAB",
   "permissions": [
