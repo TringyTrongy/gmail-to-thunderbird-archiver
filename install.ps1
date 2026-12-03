@@ -95,7 +95,9 @@ $m.background = [pscustomobject]@{ scripts = @('background.js') }
 $m | Add-Member -NotePropertyName browser_specific_settings -NotePropertyValue ([pscustomobject]@{
     gecko = [pscustomobject]@{ id = $firefoxExtId; strict_min_version = '140.0'
       # Required by addons.mozilla.org for signing: this extension collects nothing.
-      data_collection_permissions = [pscustomobject]@{ required = @('none') } } }) -Force
+      data_collection_permissions = [pscustomobject]@{ required = @('none') } }
+    # Firefox for Android only understands data_collection_permissions from 142.
+    gecko_android = [pscustomobject]@{ strict_min_version = '142.0' } }) -Force
 $ffManifest = $m | ConvertTo-Json -Depth 10
 $ffXpi = Join-Path $dist 'gmail-to-thunderbird-firefox.xpi'
 Build-Zip $extDir $ffXpi @{ 'manifest.json' = $ffManifest }
